@@ -15,16 +15,16 @@
  * DO NOT modify the public interface. Modify anything else you need to.
  */
 
-#include "BinarySearchTree.hpp"
 #include <cassert>  //assert
 #include <utility>  //pair
 
-template <typename Key_type, typename Value_type,
-          typename Key_compare=std::less<Key_type> // default argument
-         >
-class Map {
+#include "BinarySearchTree.hpp"
 
-private:
+template <typename Key_type, typename Value_type,
+          typename Key_compare = std::less<Key_type>  // default argument
+          >
+class Map {
+ private:
   // Type alias for an element, the combination of a key and mapped
   // value stored in a std::pair.
   // See http://www.cplusplus.com/reference/utility/pair/
@@ -32,10 +32,13 @@ private:
 
   // A custom comparator
   class PairComp {
+   public:
+    bool operator()(const Pair_type& p1, const Pair_type& p2) const {
+      return Key_compare()(p1.first, p2.first);
+    }
   };
 
-public:
-
+ public:
   // OVERVIEW: Maps are associative containers that store elements
   // formed by a combination of a key value and a mapped value,
   // following a specific order.
@@ -58,7 +61,6 @@ public:
   // If these operations will work correctly without defining them,
   // you should omit them. A user of the class must be able to create,
   // copy, assign, and destroy Maps.
-
 
   // EFFECTS : Returns whether this Map is empty.
   bool empty() const;
@@ -89,7 +91,8 @@ public:
   //
   // HINT:     In the case the key was not found, and you must insert a
   //           new element, use the expression {k, Value_type()} to create
-  //           that element. This ensures the proper value-initialization is done.
+  //           that element. This ensures the proper value-initialization is
+  //           done.
   //
   // HINT: http://www.cplusplus.com/reference/map/map/operator[]/
   Value_type& operator[](const Key_type& k);
@@ -102,7 +105,7 @@ public:
   //           false. Otherwise, inserts the given element and returns
   //           an iterator to the newly inserted element, along with
   //           the value true.
-  std::pair<Iterator, bool> insert(const Pair_type &val);
+  std::pair<Iterator, bool> insert(const Pair_type& val);
 
   // EFFECTS : Returns an iterator to the first key-value pair in this Map.
   Iterator begin() const;
@@ -110,8 +113,9 @@ public:
   // EFFECTS : Returns an iterator to "past-the-end".
   Iterator end() const;
 
-private:
+ private:
   // Add a BinarySearchTree private member HERE.
+  BinarySearchTree<Pair_type, PairComp> tree;
 };
 
 // You may implement member functions below using an "out-of-line" definition
@@ -125,4 +129,51 @@ private:
 //      // YOUR IMPLEMENTATION GOES HERE
 //    }
 
-#endif // DO NOT REMOVE!!!
+template <typename K, typename V, typename C>
+bool Map<K, V, C>::empty() const {
+  return tree.empty();
+}
+
+template <typename K, typename V, typename C>
+size_t Map<K, V, C>::size() const {
+  return tree.size();
+}
+
+template <typename K, typename V, typename C>
+typename Map<K, V, C>::Iterator Map<K, V, C>::find(const K& k) const {
+  return tree.find({k, V()});
+}
+
+template <typename K, typename V, typename C>
+V& Map<K, V, C>::operator[](const K& k) {
+  auto it = find(k);
+  if (it == tree.end()) {
+    auto it2 = tree.insert({k, V()});
+    return it2->second;
+  } else {
+    return it->second;
+  }
+}
+
+template <typename K, typename V, typename C>
+std::pair<typename Map<K, V, C>::Iterator, bool> Map<K, V, C>::insert(
+    const typename Map<K, V, C>::Pair_type& val) {
+  auto it = tree.find(val);
+  if (it != tree.end()) {
+    return {it, false};
+  }
+
+  return {tree.insert(val), true};
+}
+
+template <typename K, typename V, typename C>
+typename Map<K, V, C>::Iterator Map<K, V, C>::begin() const {
+  return tree.begin();
+}
+
+template <typename K, typename V, typename C>
+typename Map<K, V, C>::Iterator Map<K, V, C>::end() const {
+  return tree.end();
+}
+
+#endif  // DO NOT REMOVE!!!
